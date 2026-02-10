@@ -4,9 +4,6 @@ That way to dont have to visit a potentially malicious website from a regular br
 
 All credits to - https://github.com/ultrafunkamsterdam for creating undetected-chromedriver
 
-Things to potentially add:
-- Better error handling and logging
-- More sophisticated page load detection instead of fixed sleep timer (WebDriverWait?!)
 '''
 
 from colorama import Fore, Back, Style, init
@@ -17,7 +14,6 @@ import pyfiglet
 import undetected_chromedriver as uc
 
 # Suppress traceback for cleaner output
-# Need to find a better way to handle errors later - might need to create function (https://stackoverflow.com/questions/27674602/hide-traceback-unless-a-debug-flag-is-set)
 sys.tracebacklimit = 0
 
 def main(URL):
@@ -30,6 +26,7 @@ def main(URL):
     options.add_argument("--incognito")
     options.add_argument("--disable-gpu")
     options.add_argument("--disable-software-rasterizer")
+    
     # Connecting to mitmproxy -- Make sure it is running before you start the script
     options.add_argument("--proxy-server=http://127.0.0.1:8080")
     options.add_argument("--ignore-certificate-errors")
@@ -37,6 +34,7 @@ def main(URL):
     options.add_argument("--disable-quic")
 
     # Reduce Chrome noise -- idk if this actually works of not (Thanks GPT I guess?!?!?!!)
+    # This can probably be removed tbh
     options.add_argument("--disable-background-networking")
     options.add_argument("--disable-sync")
     options.add_argument("--disable-translate")
@@ -60,14 +58,12 @@ def main(URL):
         driver.get(URL)
 
         # Wait for the entire page to load
-        # I should probably implement a better way to check if the page is fully loaded but since we are not fully automating anything this is fine -- FOR NOW!!
         sleep(100)
 
     finally:
         if driver:
             try:
                 driver.quit()
-            # This currently does not work - need to figure out why, but it does not affect the functionality of the script
             except OSError:
                 print(Fore.RED + "Driver quit failed, continuing...")
 
@@ -81,4 +77,5 @@ if __name__ == "__main__":
     print(Fore.WHITE + "[+] Created by: Cody Brandt [+]")
     print(Fore.WHITE + "[+] A sandbox like selenium browser that routes traffic through a proxy [+]")
     a = p.parse_args()
+
     main(a.url)
